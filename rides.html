@@ -477,6 +477,7 @@
               class="primary">Choose files…</button></div>
         </div>
         <input id="file" type="file" accept=".fit,.FIT" multiple hidden>
+        <p class="hint">Rides from <a href="ride.html">Ride in the browser</a> in this browser show up here by themselves.</p>
         <div id="status" role="status"></div>
       </section>
       <section>
@@ -500,6 +501,7 @@
     'use strict';
     const STORE = 'mfd-rides';
     const DB = 'mfd-rides', FILES = 'files';
+    const WEB_DB = '/gradient', WEB_REMOVED = 'mfd-rides-web-removed'; // ride.html's storage (Emscripten IDBFS)
     const $ = id => document.getElementById(id);
 
     const POWER_ZONES = [
@@ -950,13 +952,13 @@
       });
     }
 
-    async function add(name, buffer) {
+    async function add(name, buffer, from = {}) {
       const ride = rideFrom(parseFit(buffer), name);
       const id = `${ride.start}-${name}`;
       const n = analyze(ride);
       const entry = {
         id, name: ride.name, fileName: name, kind: ride.kind, start: ride.start, seconds: n.seconds, distance: n.distance,
-        power: n.power, tss: n.tss, heart: n.heart, buffer
+        power: n.power, tss: n.tss, heart: n.heart, buffer, ...from
       };
       state.rides = state.rides.filter(r => r.id !== id).concat(entry).sort((a, b) => b.start - a.start);
       try { await dbRun('readwrite', s => s.put(entry)); } catch (error) { entry.unsaved = true; }
@@ -975,12 +977,73 @@
     }
 
     async function remove(id) {
+      const web = state.rides.find(r => r.id === id)?.web;
+      if (web) webRemoved(web); // not brought back from the web app's storage
       state.rides = state.rides.filter(r => r.id !== id);
       try { await dbRun('readwrite', s => s.delete(id)); } catch (error) { }
       if (state.open === id) { state.open = null; state.ride = null; state.range = null; showRide(); }
       listRides();
       save();
     }
+
+    // ---- rides recorded by Ride in the browser (ride.html), kept in this site's IndexedDB as /gradient/...fit
+    function webFiles() {
+      return new Promise(resolve => {
+        let request;
+        try { request = indexedDB.open(WEB_DB); } catch (error) { resolve([]); return; }
+        request.onupgradeneeded = () => request.transaction.abort(); // never ridden here: don't make its database
+        request.onerror = () => resolve([]);
+        request.onsuccess = () => {
+          const d = request.result, found = [];
+          if (!d.objectStoreNames.contains('FILE_DATA')) { d.close(); resolve([]); return; }
+          const t = d.transaction('FILE_DATA', 'readonly');
+          t.objectStore('FILE_DATA').openCursor().onsuccess = e => {
+            const c = e.target.result;
+            if (!c) return;
+            if (/\.fit$/i.test(c.key) && c.value?.contents) found.push({ path: c.key, time: +c.value.timestamp, contents: c.value.contents });
+            c.continue();
+          };
+          t.oncomplete = () => { d.close(); resolve(found); };
+          t.onerror = t.onabort = () => { d.close(); resolve([]); };
+        };
+      });
+    }
+    function webRemoved(path) {
+      let removed = [];
+      try { removed = JSON.parse(localStorage.getItem(WEB_REMOVED) || '[]'); } catch (error) { }
+      if (path && !removed.includes(path)) {
+        removed.push(path);
+        try { localStorage.setItem(WEB_REMOVED, JSON.stringify(removed)); } catch (error) { }
+      }
+      return removed;
+    }
+    // new or changed rides in; the ids added or updated
+    async function importWeb() {
+      const removed = webRemoved(), changed = [];
+      for (const f of await webFiles()) {
+        if (removed.includes(f.path) || state.rides.some(r => r.web === f.path && r.webTime === f.time)) continue;
+        try { changed.push((await add(f.path.split('/').pop(), f.contents.slice().buffer, { web: f.path, webTime: f.time })).id); } catch (error) { }
+      }
+      return changed;
+    }
+    // ride.html's "Analyse on the Rides page" comes as #ride=<file name>
+    let syncing = null;
+    function syncWeb() {
+      syncing ||= (async () => {
+        const changed = await importWeb();
+        const wanted = new URLSearchParams(location.hash.slice(1)).get('ride');
+        if (wanted) history.replaceState(null, '', location.pathname + location.search);
+        const target = wanted && state.rides.find(r => r.web && r.fileName === wanted);
+        if (changed.length) status(`Added ${changed.length} ride${changed.length > 1 ? 's' : ''} from Ride in the browser.`);
+        else if (wanted && !target) status(`${wanted} isn't kept in this browser yet.`, true);
+        if (target && (target.id !== state.open || changed.includes(target.id))) open(target.id);
+        else if (state.open && changed.includes(state.open)) open(state.open); // still being ridden: the latest
+        else if (changed.length) listRides();
+      })().finally(() => { syncing = null; });
+      return syncing;
+    }
+    window.addEventListener('hashchange', syncWeb);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) syncWeb(); });
 
     function open(id) {
       const entry = state.rides.find(r => r.id === id);
@@ -1057,6 +1120,9 @@
       $('ftp').value = state.ftp;
       $('max-hr').value = state.maxHr;
       try { state.rides = (await dbRun('readonly', s => s.getAll())).sort((a, b) => b.start - a.start); } catch (error) { state.rides = []; }
+      const opened = state.open;
+      await syncWeb();
+      if (state.open !== opened) return; // a ride from the web app is open
       listRides();
       if (state.open && state.rides.some(r => r.id === state.open)) open(state.open);
       else if (state.rides.length) open(state.rides[0].id);

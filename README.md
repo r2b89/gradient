@@ -52,7 +52,9 @@ the templates. The trainer holds the power in ERG mode, so you don't shift. It e
 ### Rides (`rides.html`)
 
 Drop in the FIT files the app records and you get the numbers, graphs, time in zones, best efforts
-and laps, plus a weekly history. The files are read in your browser and stay there.
+and laps, plus a weekly history. The files are read in your browser and stay there. Rides recorded by
+`ride.html` in the same browser are picked up from its storage (IndexedDB `/gradient`) without a download, and
+☰ → Analyse on the Rides page there saves the ride so far and opens it here.
 
 ### Privacy (`privacy.html`)
 

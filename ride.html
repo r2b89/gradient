@@ -141,7 +141,8 @@
           trainer's targets and the recording. The screen is kept on where the browser allows it.</li>
         <li><b>Your data lives in this browser.</b> Settings, workouts and rides are kept here, not on a server. Clearing
           site data removes them, so download the rides you want to keep (☰ → Download rides, or the share button in My
-          rides).</li>
+          rides). The <a href="rides.html">Rides</a> page in this browser shows them without a download: ☰ → Analyse on the
+          Rides page.</li>
         <li><b>Beta, and new.</b> It has been ridden with a real trainer, but most models haven't been tried yet. If yours
           misbehaves, stop pedalling, close the page and <a href="feedback.html">tell us</a>. The
           <a href="./">Android app</a> is the better choice for a session that matters.</li>
@@ -277,12 +278,27 @@
         if (!rides.length) toast('No saved rides yet.');
         rides.forEach((path, i) => setTimeout(() => app.download(path), i * 400));
       });
+      if (!demo) item('Analyse on the Rides page', '', analyse);
       if (document.fullscreenEnabled) item('Full screen', '', () => (document.fullscreenElement ? document.exitFullscreen() : $('app').requestFullscreen()));
       rule();
       item('Finish ride (save, new ride)', 'R', run('newRide'));
       item('Stop training (save, no workout)', '', run('stop'));
       item('Leave', '', async () => { await app.close(); location.reload(); });
       menu.showModal();
+    }
+    // the ride so far saved to the browser's storage, then rides.html (in its own tab, reused) opens the latest one
+    async function analyse() {
+      const tab = window.open('', 'gradient-rides'); // still the tap, or the browser blocks it
+      app.module._web_save_ride();
+      await new Promise(resolve => app.module.FS.syncfs(false, () => resolve()));
+      const last = app.rides().pop();
+      if (!last) {
+        if (tab && tab.location.href === 'about:blank') tab.close();
+        toast('No saved rides yet: a ride is kept once it is a minute or more.');
+        return;
+      }
+      const url = `rides.html#ride=${encodeURIComponent(last.split('/').pop())}`;
+      if (tab) { tab.location.href = url; tab.focus(); } else toast('The browser blocked the new tab: allow pop-ups, or open Rides from the pages.');
     }
     function showResults() {
       const menu = $('menu'), clock = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
