@@ -256,10 +256,11 @@
       };
       const rule = () => menu.append(document.createElement('hr'));
       const run = command => () => app.run(command);
+      const ride = (label, key, command) => { if (!app.applies || app.applies(command)) item(label, key, run(command)); }; // only with a ride
       if (!demo) item('Connect a sensor…', 'S', () => app.connect());
-      item('Next step', 'N', run('nextStep'));
-      item('Harder', '+', run('harder'));
-      item('Easier', '−', run('easier'));
+      ride('Next step', 'N', 'nextStep');
+      ride('Harder', '+', 'harder');
+      ride('Easier', '−', 'easier');
       rule();
       item('3D road, whole window', '', () => { app.run('view3d'); setFullRoad(true); });
       item('View: eyes / behind', 'C', run('camera'));
@@ -281,8 +282,8 @@
       if (!demo) item('Analyse on the Rides page', '', analyse);
       if (document.fullscreenEnabled) item('Full screen', '', () => (document.fullscreenElement ? document.exitFullscreen() : $('app').requestFullscreen()));
       rule();
-      item('Finish ride (save, new ride)', 'R', run('newRide'));
-      item('Stop training (save, no workout)', '', run('stop'));
+      ride('Save ride, start again', 'R', 'newRide');
+      ride('Save ride, end training', '', 'stop');
       item('Leave', '', async () => { await app.close(); location.reload(); });
       menu.showModal();
     }

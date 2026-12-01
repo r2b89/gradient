@@ -36,6 +36,7 @@
       onMenu: () => onMenu(),
       onAdd: () => chooseFiles(),
       onShare: path => download(path),
+      onOpenUrl: url => window.open(url, '_blank', 'noopener'), // gradient.bike's tools, in another tab
       onBeep: () => beep(),
       onArcade: (phase, fear, event, moving) => arcadeMusic(phase, fear, event, !!moving)
     });
@@ -137,7 +138,7 @@
       if (press || event.button > 0) return;
       canvas.setPointerCapture(event.pointerId);
       const point = at(event);
-      press = {id: event.pointerId, from: point, time: performance.now(), hold: setTimeout(() => { cancel(event); onMenu(); }, LONG_PRESS_MS)};
+      press = {id: event.pointerId, from: point, time: performance.now(), hold: setTimeout(() => { if (module._web_touch_holds()) return; cancel(event); onMenu(); }, LONG_PRESS_MS)}; // not over what repeats (+, −)
       touch(DOWN, point);
     });
     canvas.addEventListener('pointermove', event => {
@@ -303,7 +304,7 @@
     step();
 
     return {
-      module, run, chooseFiles, rides, download, takeFiles,
+      module, run, applies: command => !!module._web_command_applies(COMMANDS[command]), chooseFiles, rides, download, takeFiles,
       muteArcade, arcadeMuted: () => muted, music: () => music,
       // the rides with the arcade mode so far, the last one first
       arcadeRides() {

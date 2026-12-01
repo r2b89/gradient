@@ -432,7 +432,8 @@
   <main>
     <div class="work">
       <div id="empty"><b>No ride open</b>Add the FIT files the trainer app saved (on the right): the computer's
-        <code>~/.mfd-trainer/rides</code>, or the phone's rides folder (Files app: On My iPhone → Gradient → rides).
+        <code>~/.mfd-trainer/rides</code>; on Android, Downloads → Gradient (the app's ANALYZE puts them there); on an iPhone,
+        the Files app: On My iPhone → Gradient → rides.
       </div>
       <div id="ride" hidden>
         <div id="ride-head">
@@ -476,7 +477,7 @@
         <div id="drop">Drop FIT files here, or<div class="buttons" style="justify-content:center"><button id="pick"
               class="primary">Choose files…</button></div>
         </div>
-        <input id="file" type="file" accept=".fit,.FIT" multiple hidden>
+        <input id="file" type="file" accept=".fit,.FIT,application/octet-stream,application/vnd.ant.fit" multiple hidden>
         <p class="hint">Rides from <a href="ride.html">Ride in the browser</a> in this browser show up here by themselves.</p>
         <div id="status" role="status"></div>
       </section>
@@ -488,7 +489,7 @@
           <div><label for="max-hr">Max heart rate</label><input id="max-hr" type="number" min="100" max="240" step="1"
               value="185"></div>
         </div>
-        <p class="hint">For the zones, IF and TSS: as in the trainer's settings (page 6).</p>
+        <p class="hint">For the zones, IF and TSS: as in the trainer app's My parameters.</p>
       </section>
       <section>
         <h2>History</h2>
@@ -1117,6 +1118,15 @@
         if (s.maxHr >= 100 && s.maxHr <= 240) state.maxHr = Number(s.maxHr);
         state.open = s.open || null;
       } catch (error) { }
+      // the trainer app's ANALYZE says the rider's own (?ftp=190&maxhr=185): kept like a change here
+      const given = new URLSearchParams(location.search);
+      const ftp = Number(given.get('ftp')), maxHr = Number(given.get('maxhr'));
+      if (ftp >= 50 && ftp <= 999) state.ftp = ftp;
+      if (maxHr >= 100 && maxHr <= 240) state.maxHr = maxHr;
+      if (given.has('ftp') || given.has('maxhr')) {
+        save();
+        history.replaceState(null, '', location.pathname + location.hash);
+      }
       $('ftp').value = state.ftp;
       $('max-hr').value = state.maxHr;
       try { state.rides = (await dbRun('readonly', s => s.getAll())).sort((a, b) => b.start - a.start); } catch (error) { state.rides = []; }
