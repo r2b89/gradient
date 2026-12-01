@@ -1,0 +1,712 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-5GPN37VJY0"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-5GPN37VJY0');
+  </script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="manifest" href="icons/site.webmanifest">
+  <meta name="theme-color" content="#0b0f14">
+  <title>Bike Fit at Home | Gradient</title>
+  <meta name="description" content="A simple bike fit you can do at home before riding indoors: the measurements you need, how to take them, and how to set saddle height, setback, handlebars and cleats.">
+  <link rel="canonical" href="https://gradient.bike/bike-fit.html">
+  <meta property="og:site_name" content="Gradient">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Bike Fit at Home">
+  <meta property="og:description" content="The measurements you need and a simple step-by-step fit for your bike on the trainer.">
+  <meta property="og:url" content="https://gradient.bike/bike-fit.html">
+  <meta property="og:image" content="https://gradient.bike/images/social.png">
+  <meta property="og:image:width" content="1024">
+  <meta property="og:image:height" content="500">
+  <meta name="twitter:card" content="summary_large_image">
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font: 15px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+
+    main {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 8px 16px 48px;
+    }
+
+    h2 {
+      font-size: 22px;
+      margin: 24px 0 2px;
+    }
+
+    h3 {
+      font-size: 16px;
+      margin: 24px 0 4px;
+      padding-top: 14px;
+      border-top: 1px solid var(--line);
+    }
+
+    .muted {
+      color: var(--muted);
+    }
+
+    .summary {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 10px 14px;
+      margin: 14px 0;
+    }
+
+    a {
+      color: var(--accent);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+
+    td,
+    th {
+      text-align: left;
+      vertical-align: top;
+      padding: 6px 8px 6px 0;
+      border-bottom: 1px solid var(--line);
+    }
+
+    th {
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    ol li,
+    ul li {
+      margin: 4px 0;
+    }
+
+
+    .calc {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px;
+      align-items: end;
+    }
+
+    .calc label {
+      display: block;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .calc input,
+    .calc select {
+      width: 100%;
+      margin-top: 4px;
+      padding: 8px 10px;
+      font: inherit;
+      color: var(--text);
+      background: var(--field);
+      border: 1px solid var(--line);
+    }
+
+    .results {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .results div {
+      background: var(--panel-2);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 8px 12px;
+    }
+
+    .results b {
+      display: block;
+      font-size: 20px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .results span {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    /* Drawings */
+    .defs {
+      position: absolute;
+      width: 0;
+      height: 0;
+      overflow: hidden;
+    }
+
+    .fig {
+      margin: 14px 0;
+      padding: 12px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+    }
+
+    .figs {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      align-items: start;
+      gap: 12px;
+      margin: 14px 0;
+    }
+
+    .figs .fig {
+      margin: 0;
+    }
+
+    .fig svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      max-height: 320px;
+    }
+
+    .fig.small svg {
+      max-width: 440px;
+      margin: 0 auto;
+    }
+
+    .fig figcaption {
+      margin-top: 8px;
+      font-size: 13px;
+      line-height: 1.45;
+      color: var(--muted);
+    }
+
+    .fig text {
+      font: 13px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      fill: var(--text);
+    }
+
+    .fig .t-dim {
+      fill: var(--z4);
+      font-weight: 600;
+    }
+
+    .fig .t-ang {
+      fill: var(--z3);
+      font-weight: 600;
+    }
+
+    .fig .t-acc {
+      fill: var(--accent);
+      font-weight: 600;
+    }
+
+    .fig .t-small {
+      fill: var(--muted);
+    }
+
+    .fig .c-bike {
+      color: var(--muted);
+    }
+
+    .fig .c-rider {
+      color: var(--text);
+    }
+
+    .fig .leg,
+    .fig .shoe,
+    .fig .crank,
+    .fig .dim,
+    .fig .ang,
+    .fig .guide,
+    .fig .leader,
+    .fig .plumb,
+    .fig .arms {
+      fill: none;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .fig .leg {
+      stroke: var(--text);
+      stroke-width: 8;
+    }
+
+    .fig .shoe {
+      stroke: var(--text);
+      stroke-width: 7;
+    }
+
+    .fig .crank {
+      stroke: var(--muted);
+      stroke-width: 4;
+    }
+
+    .fig .faint {
+      opacity: .45;
+    }
+
+    .fig .dim {
+      stroke: var(--z4);
+      stroke-width: 2;
+    }
+
+    .fig .leader {
+      stroke: var(--z4);
+      stroke-width: 1.25;
+    }
+
+    .fig .ang {
+      stroke: var(--z3);
+      stroke-width: 2.5;
+    }
+
+    .fig .guide {
+      stroke: var(--muted);
+      stroke-width: 1.5;
+      stroke-dasharray: 4 4;
+    }
+
+    .fig .plumb {
+      stroke: var(--accent);
+      stroke-width: 2;
+      stroke-dasharray: 5 4;
+    }
+
+    .fig .acc {
+      fill: var(--accent);
+    }
+
+    .fig .person {
+      fill: var(--muted);
+      stroke: var(--muted);
+      opacity: .5;
+    }
+
+    .fig .arms {
+      stroke-width: 10;
+    }
+
+    .fig .floor {
+      stroke: var(--line-hover);
+      stroke-width: 2;
+    }
+
+    .fig .shoe-body {
+      fill: var(--panel-2);
+      stroke: var(--text);
+      stroke-width: 2.5;
+      stroke-linejoin: round;
+    }
+
+    .fig .part {
+      fill: var(--muted);
+    }
+
+    @media (max-width: 560px) {
+
+      table,
+      tbody,
+      tr,
+      td,
+      th {
+        display: block;
+      }
+
+      thead {
+        display: none;
+      }
+
+      td {
+        border: 0;
+        padding: 2px 0;
+      }
+
+      tr {
+        border-bottom: 1px solid var(--line);
+        padding: 6px 0;
+      }
+    }
+  </style>
+  <link rel="stylesheet" href="site.css">
+</head>
+
+<body>
+  <header class="top">
+    <div class="bar">
+      <a class="brand" href="./"><img src="icons/icon.svg" alt="" width="32" height="32">Gradient</a>
+      <h1>Bike fit</h1>
+      <nav aria-label="Pages">
+        <a href="ride.html">Ride</a>
+        <a href="route-builder.html">Routes</a>
+        <a href="workout-builder.html">Workouts</a>
+        <a href="rides.html">Rides</a>
+        <a href="bike-fit.html" aria-current="page">Bike fit</a>
+        <a href="feedback.html">Feedback</a>
+        <a href="privacy.html">Privacy</a>
+      </nav>
+    </div>
+    <p class="sub">A simple fit you can do at home, before your bike goes on the trainer.</p>
+  </header>
+  <main>
+    <!-- Shared parts of the drawings: the bike and the rider's upper body, side view -->
+    <svg class="defs" aria-hidden="true" focusable="false">
+      <defs>
+        <g id="fit-bike" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+          <g stroke-width="2.5" opacity=".55">
+            <circle cx="90" cy="190" r="70" />
+            <circle cx="310" cy="190" r="70" />
+          </g>
+          <circle cx="90" cy="190" r="3" fill="currentColor" />
+          <circle cx="310" cy="190" r="3" fill="currentColor" />
+          <path stroke-width="4" d="M178 205 L142 87 L264 84 L274 115 Z" />
+          <path stroke-width="3" d="M178 205 L90 190 M144 93 L90 190 M274 115 L298 165 Q304 180 310 190" />
+          <path stroke-width="3" d="M142 87 L131 50" />
+          <path stroke-width="5" d="M108 45 Q128 41 152 44" />
+          <path stroke-width="4" d="M264 84 L263 74 L285 68" />
+          <path stroke-width="3.5" d="M285 68 L298 67 Q311 69 309 87 Q305 101 291 99" />
+          <circle cx="178" cy="205" r="18" stroke-width="2.5" opacity=".7" />
+        </g>
+        <g id="fit-rider" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+          <path stroke-width="10" d="M124 28 L236.7 -40.8" />
+          <path stroke-width="6" d="M236.7 -40.8 L256.4 20.1 L300 67" />
+          <path stroke-width="6" d="M240 -42 L250 -48" />
+          <circle cx="258" cy="-56" r="12" fill="currentColor" stroke="none" />
+        </g>
+      </defs>
+    </svg>
+
+    <h2>Bike fit at home</h2>
+    <p class="muted">Twenty minutes, a tape measure and a book.</p>
+
+    <div class="summary">
+      <b>In short:</b> measure your inseam, set the saddle height from it, put your knee over the pedal, level the
+      saddle, then set the bars so you can reach them with relaxed, slightly bent elbows. Ride 20–30 minutes, and
+      change one thing at a time, by 2–5 mm.
+    </div>
+
+    <h3>What you need</h3>
+    <ul>
+      <li>A tape measure and a hardcover book</li>
+      <li>A spirit level, or the level in your phone's measure app</li>
+      <li>A string with a small weight on the end (a plumb line), such as a key</li>
+      <li>Allen keys for your seat post, saddle clamp and stem</li>
+      <li>A phone to film yourself from the side, and a helper if you have one</li>
+      <li>Your cycling shorts and shoes: they change the numbers</li>
+    </ul>
+
+    <h3>The measurements</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>Measurement</th>
+          <th>How to take it</th>
+          <th>Used for</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><b>Inseam</b> (required)</td>
+          <td>Barefoot, back to a wall, feet 15–20 cm apart. Pull a book's spine up firmly between your legs, as a
+            saddle would, keep it level and mark its top on the wall. Measure floor to mark. Do it twice and take the
+            average.</td>
+          <td>Saddle height, crank length, frame size</td>
+        </tr>
+        <tr>
+          <td><b>Height</b></td>
+          <td>Barefoot, against the wall.</td>
+          <td>Frame size, a check on the inseam</td>
+        </tr>
+        <tr>
+          <td><b>Current saddle height</b></td>
+          <td>From the centre of the bottom bracket (the crank's axle) to the top of the saddle, along the seat
+            tube.</td>
+          <td>Comparing with the target</td>
+        </tr>
+        <tr>
+          <td><b>Saddle to bar reach and drop</b></td>
+          <td>From the saddle's nose to the centre of the handlebar; and the height difference between the saddle top
+            and the bar top, measured from the floor.</td>
+          <td>A record of your setup, before you change it</td>
+        </tr>
+        <tr>
+          <td><b>Flexibility</b></td>
+          <td>Stand with straight legs and reach down: knuckles, fingertips or palms on the floor?</td>
+          <td>How low the bars can go</td>
+        </tr>
+      </tbody>
+    </table>
+    <p class="muted">Write down your current numbers before you change anything, so you can always go back.</p>
+
+    <figure class="fig">
+      <svg viewBox="0 0 300 300" role="img" aria-labelledby="fig-inseam-t">
+        <title id="fig-inseam-t">Measuring the inseam: a book pulled up between the legs, measured from the floor to its
+          top</title>
+        <path class="floor" d="M30 286 L270 286" />
+        <g class="person">
+          <circle cx="130" cy="36" r="16" />
+          <path d="M106 60 L154 60 Q160 62 158 70 L152 140 L108 140 L102 70 Q100 62 106 60 Z" />
+          <path d="M108 140 L152 140 L150 280 L137 280 L131 158 L129 158 L123 280 L110 280 Z" />
+          <path d="M103 278 L124 278 L124 286 L101 286 Z M136 278 L157 278 L159 286 L136 286 Z" />
+          <path class="arms" d="M104 66 L92 126 L99 150 M156 66 L168 126 L162 150" />
+        </g>
+        <rect class="acc" x="92" y="148" width="110" height="10" rx="1.5" />
+        <path class="leader" d="M76 198 L76 168 M70 176 L76 168 L82 176" />
+        <text x="76" y="214" text-anchor="middle" class="t-small">press up</text>
+        <path class="guide" d="M204 148 L232 148" />
+        <path class="dim" d="M224 150 L224 284 M218 156 L224 149 L230 156 M218 278 L224 285 L230 278" />
+        <text x="234" y="221" class="t-dim">inseam</text>
+      </svg>
+      <figcaption>Inseam: barefoot, pull the book up as firmly as a saddle presses, keep it level, and measure from the
+        floor to its top. Too little pressure is the usual mistake, and gives a short inseam.</figcaption>
+    </figure>
+
+    <h3>Starting numbers</h3>
+    <div class="calc">
+      <div>
+        <label for="inseam">Inseam</label>
+        <input id="inseam" type="number" inputmode="decimal" min="50" max="110" step="0.1" placeholder="e.g. 82">
+      </div>
+      <div>
+        <label for="unit">Unit</label>
+        <select id="unit">
+          <option value="cm">cm</option>
+          <option value="in">inches</option>
+        </select>
+      </div>
+    </div>
+    <div class="results" aria-live="polite">
+      <div><span>Saddle height</span><b id="r-saddle">–</b><span>BB centre to saddle top</span></div>
+      <div><span>Crank length</span><b id="r-crank">–</b><span>a guide, not a rule</span></div>
+      <div><span>Road frame</span><b id="r-frame">–</b><span>seat tube, centre to top</span></div>
+    </div>
+    <p class="muted">Saddle height is inseam × 0.883, the LeMond formula; road frame size is inseam × 0.665. They're
+      starting points: the knee check below has the last word.</p>
+
+    <h3>1. Level the bike on the trainer</h3>
+    <p>A wheel-on trainer, and some direct-drive ones, lift the rear. Put a riser block or a book under the front
+      wheel until the top tube (or the line between the axles) is level. Otherwise you'll sit tipped forward, and every
+      setting below will feel wrong.</p>
+
+    <h3>2. Saddle height</h3>
+    <ol>
+      <li>Set the saddle to the starting height above.</li>
+      <li>Check it with your heel: pedal backwards with your heels on the pedals. At the bottom your leg should be
+        straight, and your hips shouldn't rock.</li>
+      <li>Clip in and pedal, and film yourself from the side. At the bottom of the stroke the knee should be bent by
+        <b>25–35°</b> (140–150° between thigh and shin). Pause the video to check.</li>
+      <li>Hips rocking, toes pointing down, or pain behind the knee: lower it. Pain at the front of the knee, or
+        feeling cramped: raise it.</li>
+    </ol>
+
+    <div class="figs">
+      <figure class="fig">
+        <svg viewBox="0 20 400 250" role="img" aria-labelledby="fig-saddle-t">
+          <title id="fig-saddle-t">Saddle height is measured from the centre of the crank axle to the top of the saddle,
+            along the seat tube</title>
+          <use href="#fit-bike" class="c-bike" />
+          <path class="crank" d="M178 205 L189 241 M181 241 L197 241" />
+          <path class="dim" d="M178 205 L130 43 M183.7 203.3 L172.3 206.7 M135.7 41.3 L124.3 44.7" />
+          <path class="leader" d="M104 72 L149 110" />
+          <text x="16" y="66" class="t-dim">Saddle height</text>
+          <text x="16" y="84" class="t-small">inseam × 0.883</text>
+        </svg>
+        <figcaption>Measure from the centre of the crank axle to the top of the saddle, where you sit, along the seat
+          tube.</figcaption>
+      </figure>
+      <figure class="fig">
+        <svg viewBox="0 -75 400 340" role="img" aria-labelledby="fig-knee-t">
+          <title id="fig-knee-t">At the bottom of the pedal stroke the knee stays bent by 25 to 35 degrees</title>
+          <use href="#fit-bike" class="c-bike" />
+          <path class="crank faint" d="M178 205 L167 169" />
+          <path class="crank" d="M178 205 L189 241 M181 241 L197 241" />
+          <use href="#fit-rider" class="c-rider" />
+          <path class="leg" d="M124 28 L177.5 116 L180 219" />
+          <path class="shoe" d="M163 224 L202 239" />
+          <path class="guide" d="M177.5 116 L200.3 153.6" />
+          <path class="ang" d="M193.1 141.6 A30 30 0 0 1 178.2 146" />
+          <text x="206" y="138" class="t-ang">25–35°</text>
+        </svg>
+        <figcaption>At the bottom of the stroke the knee stays bent by 25–35°. Straight leg or rocking hips: too
+          high.</figcaption>
+      </figure>
+    </div>
+
+    <h3>3. Saddle setback</h3>
+    <ol>
+      <li>Pedal, then stop with the cranks horizontal.</li>
+      <li>Hang the plumb line from just below the front of your forward kneecap.</li>
+      <li>It should fall through the pedal axle, or up to 1–2 cm behind it. Slide the saddle on its rails to get
+        there.</li>
+      <li>Moving the saddle back raises it in effect, and forward lowers it: check the height again afterwards.</li>
+    </ol>
+
+    <figure class="fig">
+      <svg viewBox="0 -75 400 340" role="img" aria-labelledby="fig-setback-t">
+        <title id="fig-setback-t">With the cranks level, a plumb line from just below the kneecap falls through the
+          pedal axle</title>
+        <use href="#fit-bike" class="c-bike" />
+        <path class="crank faint" d="M178 205 L140 205" />
+        <path class="crank" d="M178 205 L216 205 M208 205 L224 205" />
+        <use href="#fit-rider" class="c-rider" />
+        <path class="leg" d="M124 28 L212.2 81.3 L205 184" />
+        <path class="shoe" d="M190 194 L230 201" />
+        <path class="plumb" d="M216 90 L216 230" />
+        <path class="acc" d="M216 230 l-5 7 l5 7 l5 -7 z" />
+        <circle class="acc" cx="216" cy="205" r="3.5" />
+        <text x="208" y="256" text-anchor="end" class="t-acc">plumb line</text>
+      </svg>
+      <figcaption>Cranks level: the plumb line from just below the front kneecap falls through the pedal axle, or up to
+        1–2 cm behind it.</figcaption>
+    </figure>
+
+    <h3>4. Saddle tilt</h3>
+    <p>Put the level along the saddle, from nose to back: start level. Sliding forward: raise the nose a little.
+      Pressure or numbness at the front: lower it by 1–2°, no more.</p>
+
+    <h3>5. Handlebars</h3>
+    <ul>
+      <li>With hands on the hoods, your elbows should be slightly bent and your shoulders relaxed, with about 90°
+        between your arms and your back.</li>
+      <li>Looking down, the bar should hide the front hub, roughly.</li>
+      <li>Neck, shoulder or hand pain, or reaching: a shorter stem, or bars higher (spacers, or a stem flipped up).</li>
+      <li>Bars to saddle drop: start at 0–5 cm if you can touch only your knuckles to the floor, 5–10 cm if you can put
+        your palms down.</li>
+    </ul>
+
+    <figure class="fig">
+      <svg viewBox="0 -75 400 340" role="img" aria-labelledby="fig-bars-t">
+        <title id="fig-bars-t">Hands on the hoods: about 90 degrees between arms and back, elbows slightly bent, and the
+          bars a few centimetres below the saddle</title>
+        <use href="#fit-bike" class="c-bike" />
+        <path class="crank faint" d="M178 205 L140 205" />
+        <path class="crank" d="M178 205 L216 205 M208 205 L224 205" />
+        <use href="#fit-rider" class="c-rider" />
+        <path class="leg" d="M124 28 L212.2 81.3 L205 184" />
+        <path class="shoe" d="M190 194 L230 201" />
+        <path class="ang" d="M247.8 -21.8 A22 22 0 0 1 217.9 -29.3" />
+        <text x="228" y="0" text-anchor="middle" class="t-ang">≈90°</text>
+        <text x="248" y="30" text-anchor="end" class="t-small">slight bend</text>
+        <path class="guide" d="M154 43 L346 43 M311 67 L346 67" />
+        <path class="dim" d="M340 46 L340 64 M336 50 L340 45 L344 50 M336 60 L340 65 L344 60" />
+        <text x="350" y="59" class="t-dim">drop</text>
+      </svg>
+      <figcaption>Hands on the hoods: about 90° between arms and back, elbows slightly bent, and the bars 0–10 cm below
+        the saddle.</figcaption>
+    </figure>
+
+    <h3>6. Cleats</h3>
+    <ul>
+      <li>The ball of your foot (the joint behind the big toe) over the pedal axle, or a few mm in front of it.</li>
+      <li>Angle: sit on a table with your legs hanging, and look at where your feet point. Copy that angle to the cleats,
+        most often heels slightly in.</li>
+      <li>Knees moving straight up and down, not in and out, when you look from the front.</li>
+    </ul>
+
+    <figure class="fig small">
+      <svg viewBox="0 0 320 170" role="img" aria-labelledby="fig-cleat-t">
+        <title id="fig-cleat-t">The ball of the foot sits over the pedal axle</title>
+        <path class="crank" stroke-width="8" d="M210 125 L160 166" />
+        <path class="shoe-body"
+          d="M40 112 L262 112 Q286 112 288 102 Q288 92 270 86 L190 64 Q170 58 150 52 L95 40 Q70 36 60 50 L48 70 Q40 84 40 112 Z" />
+        <rect class="part" x="188" y="112" width="44" height="7" rx="1" />
+        <rect class="part" x="178" y="119" width="64" height="12" rx="3" />
+        <circle cx="210" cy="125" r="5" fill="var(--bg)" stroke="var(--text)" stroke-width="2" />
+        <path class="plumb" d="M210 34 L210 160" />
+        <circle class="acc" cx="210" cy="98" r="6" />
+        <text x="210" y="24" text-anchor="middle" class="t-acc">ball of foot over the pedal axle</text>
+        <text x="222" y="158" class="t-small">pedal axle</text>
+      </svg>
+      <figcaption>Cleat: the ball of the foot, the joint behind the big toe, over the pedal axle or a few mm in front of
+        it.</figcaption>
+    </figure>
+
+    <h3>Crank length</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>Inseam</th>
+          <th>Crank</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>under 74 cm (29")</td><td>165 mm or shorter</td></tr>
+        <tr><td>74–80 cm (29–31.5")</td><td>170 mm</td></tr>
+        <tr><td>80–86 cm (31.5–34")</td><td>172.5 mm</td></tr>
+        <tr><td>over 86 cm (34")</td><td>175 mm</td></tr>
+      </tbody>
+    </table>
+    <p class="muted">Shorter cranks than these often help with hip pain or a tight hip angle in a low position. If
+      you change cranks, raise the saddle by the difference.</p>
+
+    <h3>After the fit</h3>
+    <ul>
+      <li>Ride an easy 20–30 minutes, and give each change a few rides before judging it.</li>
+      <li>Change one thing at a time, by 2–5 mm, and write it down.</li>
+      <li>Indoors you move less than outside: you may like the bars a little higher on the trainer.</li>
+      <li>Pain that doesn't go away, numbness, or an injury: see a professional bike fitter or a physiotherapist.</li>
+    </ul>
+
+    <p class="muted">Fit done? <a href="ride.html">Ride in the browser</a>, or
+      <a href="feedback.html">tell us</a> what would help.</p>
+  </main>
+  <script>
+    (function () {
+      var inseam = document.getElementById('inseam');
+      var unit = document.getElementById('unit');
+      var out = {
+        saddle: document.getElementById('r-saddle'),
+        crank: document.getElementById('r-crank'),
+        frame: document.getElementById('r-frame')
+      };
+
+      try {
+        var saved = JSON.parse(localStorage.getItem('bikefit') || '{}');
+        if (saved.unit) unit.value = saved.unit;
+        if (saved.inseam) inseam.value = saved.inseam;
+      } catch (e) { }
+
+      function fmt(cm) {
+        return unit.value === 'in' ? (cm / 2.54).toFixed(1) + '"' : cm.toFixed(1) + ' cm';
+      }
+
+      function update() {
+        var v = parseFloat(inseam.value);
+        var cm = unit.value === 'in' ? v * 2.54 : v;
+        try { localStorage.setItem('bikefit', JSON.stringify({ unit: unit.value, inseam: inseam.value })); } catch (e) { }
+        if (!(cm >= 50 && cm <= 110)) {
+          out.saddle.textContent = out.crank.textContent = out.frame.textContent = '–';
+          return;
+        }
+        out.saddle.textContent = fmt(cm * 0.883);
+        out.frame.textContent = fmt(cm * 0.665);
+        out.crank.textContent = cm < 74 ? '165 mm' : cm < 80 ? '170 mm' : cm < 86 ? '172.5 mm' : '175 mm';
+      }
+
+      inseam.addEventListener('input', update);
+      unit.addEventListener('change', update);
+      update();
+    })();
+  </script>
+</body>
+
+</html>
