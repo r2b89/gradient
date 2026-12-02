@@ -69,6 +69,21 @@
       padding: 0;
     }
 
+    header.top nav {
+      align-items: center;
+    }
+
+    header.top nav a.nav-cta {
+      padding: 5px 12px;
+      border: 1px solid var(--line-hover);
+      border-radius: 8px;
+      color: var(--text);
+    }
+
+    header.top nav a.nav-cta:hover {
+      border-color: var(--text);
+    }
+
     /* Buttons and badges */
     .btn {
       display: inline-flex;
@@ -399,6 +414,10 @@
       grid-template-columns: repeat(2, 1fr);
     }
 
+    .grid.tools .span {
+      grid-column: 1 / -1;
+    }
+
     .grid.tools small {
       color: var(--z4);
       font-size: .7em;
@@ -623,8 +642,8 @@
         <a href="#routes">Routes</a>
         <a href="#road">3D road</a>
         <a href="#rides">Your rides</a>
-        <a href="#browser">Browser</a>
-        <a href="#tools">Web tools</a>
+        <a href="#tools">Tools</a>
+        <a class="nav-cta" href="ride.html">Ride in the browser</a>
       </nav>
     </div>
   </header>
@@ -635,9 +654,8 @@
         <div>
           <p class="eyebrow">Indoor cycling for Android and your browser</p>
           <h1>Ride the plan.<br><span>The trainer does the shifting.</span></h1>
-          <p class="lead">Gradient connects to your smart trainer over Bluetooth and sets the resistance for you:
-            structured workouts held in ERG, rides by heart rate, and real climbs and classics with every change of
-            grade.</p>
+          <p class="lead">Gradient connects to your smart trainer and sets the resistance for you. Structured
+            workouts in ERG, rides by heart rate, and real climbs with every change of grade.</p>
           <div class="cta">
             <a class="play" href="https://play.google.com/store/apps/details?id=app.gradientcycling" rel="noopener">
               <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -686,8 +704,8 @@
             </ul>
           </div>
           <div class="shot">
-            <div class="phone"><img src="images/phone-2.png" width="540" height="960" loading="lazy"
-                alt="Sweet spot workout: target 225 W, 3-second power 226 W, the intervals ahead in zone colors"></div>
+            <div class="phone"><img src="images/phone-3.png" width="540" height="960" loading="lazy"
+                alt="Indoor ride in ERG: 225 W in zone 4 at 90 % of FTP, cadence 89, heart rate 153, the workout's steps in zone colors along the bottom"></div>
           </div>
         </div>
 
@@ -734,8 +752,8 @@
             </ul>
           </div>
           <div class="shot">
-            <div class="phone"><img src="images/phone-1.png" width="540" height="960" loading="lazy"
-                alt="Alpe d'Huez: 8.8 % grade, 10.4 km and 815 m of climbing to go, the profile colored by grade"></div>
+            <div class="phone"><img src="images/phone-5.png" width="540" height="960" loading="lazy"
+                alt="The routes list: Alpe d'Huez, Il Lombardia, Liège–Bastogne–Liège, Milan–San Remo, Norseman bike leg and Paris–Roubaix, each with its distance and climbing"></div>
           </div>
         </div>
 
@@ -743,9 +761,9 @@
           <div class="text">
             <span class="tag" style="color: var(--z2)">Phones and tablets</span>
             <h3>Big numbers you can read mid-interval.</h3>
-            <p>Power with its zone, cadence, speed, heart rate and the trainer's
-              resistance, plus the route on a topographic map and the last five minutes as graphs. On a tablet in landscape your
-              ride's numbers stay beside every page. The screen stays on while you ride.</p>
+            <p>Power and its zone, cadence, speed and heart rate, a topographic map of the route, and the last five
+              minutes as graphs. On a tablet, your numbers stay beside every page. The screen stays on while you
+              ride.</p>
           </div>
           <div class="tablet"><img src="images/tablet-1.png" width="1600" height="900" loading="lazy"
               alt="Tablet layout: power, cadence, heart rate, speed and ride time beside a topographic map of the Alpe d'Huez hairpins, the route colored by grade">
@@ -773,13 +791,10 @@
             <ul class="ticks" style="--c: var(--z2)">
               <li>Every route gets it, the ones you draw in the <a href="route-builder.html">Route Builder</a> too.
                 No route? An endless road at your speed</li>
-              <li>Pixel-art trees and pines, brick villages, telegraph poles, railings, kilometre signs, and a crowd
-                that waves you up the steep ramps</li>
-              <li>Cobbles on the Flanders and Roubaix routes, asphalt elsewhere, and a sky that follows your clock:
-                morning, afternoon, sunset or stars</li>
-              <li>One tap on VIEW: see it from the saddle, hands on the bars, or from behind a rider who pedals at
-                your cadence and gets out of the saddle on the steep</li>
-              <li>Your speed is what your watts and your weight give on that road, not the trainer's flywheel</li>
+              <li>Villages, trees, kilometre signs, cobbles where the race has them, a sky that follows your clock, and
+                a crowd on the steep ramps</li>
+              <li>See it from the saddle, or from behind a rider who pedals at your cadence</li>
+              <li>Your speed comes from your watts and weight on that road, not the trainer's flywheel</li>
             </ul>
           </div>
           <div class="shot">
@@ -793,10 +808,9 @@
           <div class="text">
             <span class="tag" style="color: var(--z6)">Pacer</span>
             <h3>Someone to chase up the climb.</h3>
-            <p>Switch on the pacer and a rider in red sets off on the same road at a power you choose, a share of
-              your FTP or a number of watts, with a head start. It weighs what you weigh and rides the same physics,
-              so the gap is only about the watts. You see it in metres and seconds, a marker over its head even behind
-              a hill, and a note when one of you passes the other and who reached the finish first.</p>
+            <p>Switch on the pacer and a rider in red sets off ahead of you at the power you choose. It weighs what you
+              weigh and rides the same physics, so the gap is only about the watts. You see it in metres and seconds,
+              marked even behind a hill.</p>
           </div>
           <div class="tablet"><img src="images/tablet-road.png" width="1600" height="900" loading="lazy"
               alt="Tablet: the 16-bit road on the Paris-Roubaix cobbles, the ride's numbers on the left and the pacer 247 m ahead, marked over its head">
@@ -807,47 +821,25 @@
           <div class="text">
             <span class="tag" style="color: var(--z4)">Why it looks this way</span>
             <h3>A game's looks, built for a hard hour on the trainer.</h3>
-            <p>Every choice in the 3D road comes from what it's for: showing you where the road goes and how hard
-              it's about to get, on a phone that's already busy talking to your trainer.</p>
           </div>
           <div class="grid">
             <div class="card">
-              <div class="bar" style="--c: var(--z2)"></div>
-              <h3>16-bit, on purpose</h3>
-              <p>Pixel-art textures and sprites, shaded the way console artists did it, with no game engine and
-                nothing to download: the app paints every picture itself when it starts and draws the road with the
-                same graphics as the rest of the app, so it runs on modest phones and works offline.</p>
-            </div>
-            <div class="card">
               <div class="bar" style="--c: var(--z6)"></div>
               <h3>Climbs you can see coming</h3>
-              <p>A real 5 % looks flat on a screen. So the road is drawn one and a half times steeper and the view
-                tilts with the slope: you see where the climb starts before your legs do. On the steep ramps the crowd
-                gathers and your rider stands on the pedals. The numbers stay true.</p>
-            </div>
-            <div class="card">
-              <div class="bar" style="--c: var(--z3)"></div>
-              <h3>A sense of speed</h3>
-              <p>Marker posts every 20 m, railings, the cobbles and the centre line stream past close by, so even
-                9 km/h up a hairpin feels like progress.</p>
+              <p>A real 5 % looks flat on a screen, so the road is drawn steeper and the view tilts with it: you see the
+                climb before your legs feel it. The numbers stay true.</p>
             </div>
             <div class="card">
               <div class="bar" style="--c: var(--z5)"></div>
               <h3>The same road every ride</h3>
-              <p>The scenery is placed by the distance along the route, not at random. Ride a route again and the
-                village and the big oak are where you left them, so you learn it as you would a real climb.</p>
+              <p>Scenery is placed by distance, not at random. Ride a route again and the village and the big oak are
+                where you left them.</p>
             </div>
             <div class="card">
-              <div class="bar" style="--c: var(--z4)"></div>
-              <h3>Easy on the battery</h3>
-              <p>30 frames a second while you ride, all that pixel art needs, and nothing at all when you stop: not a
-                frame is drawn while you stand still.</p>
-            </div>
-            <div class="card">
-              <div class="bar" style="--c: var(--z7)"></div>
-              <h3>One physics for everything</h3>
-              <p>Your speed, the pacer and the trainer's resistance come from the same model of the road: the grade,
-                rolling and air resistance, your weight and your bike's. What you see is what your legs feel.</p>
+              <div class="bar" style="--c: var(--z2)"></div>
+              <h3>Light on your phone</h3>
+              <p>Pixel art the app paints itself: no game engine, nothing to download, 30 frames a second while you
+                ride and none when you stop.</p>
             </div>
           </div>
         </div>
@@ -860,9 +852,8 @@
           <div>
             <span class="tag" style="color: var(--z5)">Your rides are yours</span>
             <h3>Standard FIT files, on your phone.</h3>
-            <p>Every ride is saved as a FIT file, the format of Garmin's devices, every minute while you ride. Take it
-              to any app that reads FIT, or open it in the free <a href="rides.html">Rides</a> page for graphs, zones
-              and best efforts.</p>
+            <p>Every ride is saved as a FIT file, the format Garmin uses, as you ride. Upload it anywhere that reads FIT,
+              or open it in the free <a href="rides.html">Rides</a> page for graphs, zones and best efforts.</p>
             <ul class="apps" aria-label="Apps that read FIT files">
               <li>Strava</li>
               <li>Garmin Connect</li>
@@ -908,7 +899,8 @@
         <div class="section-head">
           <h2>Works with the gear you have.</h2>
           <p>Standard Bluetooth profiles, so it isn't tied to one brand. The Android app remembers your sensors and
-            connects them again when you start; in the browser you pick them yourself.</p>
+            connects them again when you start; in the browser you pick them yourself. Ridden it with your trainer?
+            <a href="feedback.html">Tell us which one</a>, so the next rider knows.</p>
         </div>
         <div class="grid">
           <div class="card">
@@ -936,11 +928,11 @@
       <div class="wrap">
         <div class="section-head">
           <h2>Free tools for your rides, in the browser.</h2>
-          <p>Try the app in a page, make routes and workouts for it, and look back at what you rode. No account, nothing
-            to install, and your files stay in your browser.</p>
+          <p>Ride in a page, make routes and workouts and ride them straight away, look back at what you rode, and fit
+            your bike. No account, nothing to install, and your files stay in your browser.</p>
         </div>
         <div class="grid tools">
-          <a class="card" href="ride.html">
+          <a class="card span" href="ride.html">
             <div class="bar" style="--c: var(--z2)"></div>
             <h3>Ride in the browser <small>beta</small></h3>
             <p>The app itself, in a page: connect a Bluetooth trainer in Chrome or Edge (not on iPhone, iPad, Safari or
@@ -968,6 +960,13 @@
               history.</p>
             <span class="go">Open your rides →</span>
           </a>
+          <a class="card" href="bike-fit.html">
+            <div class="bar" style="--c: var(--z6)"></div>
+            <h3>Bike fit</h3>
+            <p>Set up your bike at home before it goes on the trainer: saddle height from your inseam, setback, bars and
+              cleats, with drawings.</p>
+            <span class="go">Fit your bike →</span>
+          </a>
         </div>
       </div>
     </section>
@@ -980,6 +979,10 @@
           phone, or in your browser if you ride there.</p>
         <div class="cta">
           <a class="play" href="https://play.google.com/store/apps/details?id=app.gradientcycling" rel="noopener">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path fill="#2fc26b"
+                d="M17.6 9.48l1.84-3.18a.38.38 0 00-.66-.38l-1.86 3.22A11.4 11.4 0 0012 8.1c-1.77 0-3.44.38-4.92 1.04L5.22 5.92a.38.38 0 00-.66.38L6.4 9.48A10.8 10.8 0 001 18h22a10.8 10.8 0 00-5.4-8.52zM7 15.25a1.25 1.25 0 110-2.5 1.25 1.25 0 010 2.5zm10 0a1.25 1.25 0 110-2.5 1.25 1.25 0 010 2.5z" />
+            </svg>
             <span><small>Get it on</small><b>Google Play</b></span>
           </a>
           <a class="btn" href="ride.html">Ride in the browser <small>beta</small></a>

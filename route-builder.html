@@ -78,6 +78,20 @@
       border-bottom: 0;
     }
 
+    /* the export buttons stay in reach at the foot of the sidebar */
+    section.actions {
+      position: sticky;
+      bottom: -24px;
+      margin: 0 -16px -24px;
+      padding: 12px 16px 24px;
+      background: var(--panel);
+      border-top: 1px solid var(--line);
+    }
+
+    section.actions .buttons {
+      margin: 0;
+    }
+
     h2 {
       font-size: 12px;
       text-transform: uppercase;
@@ -384,8 +398,6 @@
         <a href="workout-builder.html">Workouts</a>
         <a href="rides.html">Rides</a>
         <a href="bike-fit.html">Bike fit</a>
-        <a href="feedback.html">Feedback</a>
-        <a href="privacy.html">Privacy</a>
       </nav>
     </div>
     <p class="sub">Click the map to add waypoints, drag them to move, right-click one to remove it. Export a route for the trainer app, or a GPX for your bike computer (Garmin, Wahoo, Karoo, …).</p>
@@ -440,7 +452,7 @@
           the road.</p>
       </section>
       <section>
-        <h2>Workout</h2>
+        <h2>Route details</h2>
         <label for="name">Name</label>
         <input id="name" type="text" placeholder="Alpe d'Huez">
         <label for="description">Description</label>
@@ -472,10 +484,7 @@
         </div>
       </section>
       <section>
-        <div class="buttons">
-          <button id="export" class="primary" disabled>Export CSV</button>
-          <button id="export-gpx" disabled>Export GPX</button>
-        </div>
+        <h2>Export</h2>
         <label class="check"><input id="with-tiles" type="checkbox" checked> Map tiles for the app's map page</label>
         <p class="hint">The area around the route from the map shown here, darkened, at the scales the app's map page
           shows it
@@ -485,6 +494,17 @@
         <p class="hint">The GPX is a track with elevation for a cycling computer (Garmin Edge, Wahoo ELEMNT, Hammerhead
           Karoo, Bryton, …) or for Strava, Komoot and RideWithGPS.<button class="info" data-info="gpx-info"
             title="How to load it" aria-label="About loading the GPX on a bike computer">i</button></p>
+      </section>
+      <nav class="site-links" aria-label="Site">
+        <a href="feedback.html">Feedback</a>
+        <a href="privacy.html">Privacy</a>
+      </nav>
+      <section class="actions">
+        <div class="buttons">
+          <button id="ride-now" class="ride-now" disabled title="Opens it in Ride in the browser, in another tab">Ride it now</button>
+          <button id="export" class="primary" disabled>Export CSV</button>
+          <button id="export-gpx" disabled>Export GPX</button>
+        </div>
       </section>
     </aside>
   </main>
@@ -853,7 +873,7 @@
       drawRoute();
       showStats();
       drawProfile();
-      $('export').disabled = $('export-gpx').disabled = state.route.length < 2;
+      $('export').disabled = $('export-gpx').disabled = $('ride-now').disabled = state.route.length < 2;
       $('export-gpx').disabled ||= state.route[0]?.lat == null;
       save();
     }
@@ -1091,30 +1111,49 @@
     }
 
     function download(text, extension, type) {
-      let slug = (oneLine($('name').value) || 'route').normalize('NFKD').replace(/[^\w]+/g, '-').replace(/^-|-$/g, '').toLowerCase() || 'route';
       let a = document.createElement('a');
       a.href = URL.createObjectURL(new Blob([text], { type }));
-      a.download = `${slug}.${extension}`;
+      a.download = `${slug()}.${extension}`;
       a.click();
       setTimeout(() => URL.revokeObjectURL(a.href), 1000);
     }
-    $('export').addEventListener('click', async () => {
+    // the route CSV, with the map tiles when asked for; button is the one that waits for them
+    async function csvWithTiles(button) {
       let text = csv();
-      if (!text) return;
+      if (!text) return null;
       if ($('with-tiles').checked && state.route[0].lat != null) {
-        $('export').disabled = true;
+        button.disabled = true;
         status('Fetching the map tiles…');
         try {
           let tiles = await mapTiles();
           text += tiles.lines.join('\n') + '\n';
-          status(`Exported with ${tiles.count} map tiles (${Math.round(tiles.bytes / 1024)} KB)${tiles.skipped ? `, ${tiles.skipped} left out (too big)` : ''}.`);
+          status(`With ${tiles.count} map tiles (${Math.round(tiles.bytes / 1024)} KB)${tiles.skipped ? `, ${tiles.skipped} left out (too big)` : ''}.`);
         } catch (error) {
-          status(`Exported without map tiles: ${error.message}`, true);
+          status(`Without map tiles: ${error.message}`, true);
         } finally {
-          $('export').disabled = false;
+          button.disabled = false;
         }
       }
-      download(text, 'csv', 'text/csv');
+      return text;
+    }
+    const slug = () => (oneLine($('name').value) || 'route').normalize('NFKD').replace(/[^\w]+/g, '-').replace(/^-|-$/g, '').toLowerCase() || 'route';
+    $('export').addEventListener('click', async () => {
+      let text = await csvWithTiles($('export'));
+      if (text) download(text, 'csv', 'text/csv');
+    });
+    // Ride it now: the route waits in this site's storage, and Ride in the browser opens it when it starts
+    $('ride-now').addEventListener('click', async () => {
+      let tab = window.open('', 'gradient-ride'); // now, while it is still the click, or the browser blocks it
+      let text = await csvWithTiles($('ride-now'));
+      if (!text) { if (tab) tab.close(); return; }
+      let keep = t => localStorage.setItem('gradient-ride-next', JSON.stringify({ name: `${slug()}.csv`, text: t, from: 'Route Builder', at: Date.now() }));
+      try { keep(text); } catch (e) {
+        try { keep(csv()); status('Sent without the map tiles: too big for the browser\'s storage.', true); } catch (e2) {
+          if (tab) tab.close();
+          return status('The browser can\'t store the route: export the CSV and drop it on Ride in the browser.', true);
+        }
+      }
+      if (tab) { tab.location.href = 'ride.html'; tab.focus(); } else location.href = 'ride.html';
     });
     $('export-gpx').addEventListener('click', () => download(gpx(), 'gpx', 'application/gpx+xml'));
 

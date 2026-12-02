@@ -83,6 +83,20 @@
       border-bottom: 0;
     }
 
+    /* the export buttons stay in reach at the foot of the sidebar */
+    section.actions {
+      position: sticky;
+      bottom: -24px;
+      margin: 0 -16px -24px;
+      padding: 12px 16px 24px;
+      background: var(--panel);
+      border-top: 1px solid var(--line);
+    }
+
+    section.actions .buttons {
+      margin: 0;
+    }
+
     h2 {
       font-size: 12px;
       text-transform: uppercase;
@@ -430,8 +444,6 @@
         <a href="workout-builder.html" aria-current="page">Workouts</a>
         <a href="rides.html">Rides</a>
         <a href="bike-fit.html">Bike fit</a>
-        <a href="feedback.html">Feedback</a>
-        <a href="privacy.html">Privacy</a>
       </nav>
     </div>
     <p class="sub">Steps of a set power or heart rate: the trainer sets the resistance (ERG), so you don't shift. Export a workout for the trainer app.</p>
@@ -555,15 +567,25 @@
         <h2>Import and export</h2>
         <input id="file" type="file" accept=".csv,.txt">
         <p class="hint">A workout CSV (an interval workout), to change it. It replaces the steps.</p>
-        <div class="buttons"><button id="export" class="primary" disabled>Export CSV</button></div>
         <p class="hint">Run it with <code>trainer --workout file.csv</code>, drop the file on the trainer's window, or
           add it on the phones' TRAININGS page.</p>
+      </section>
+      <nav class="site-links" aria-label="Site">
+        <a href="feedback.html">Feedback</a>
+        <a href="privacy.html">Privacy</a>
+      </nav>
+      <section class="actions">
+        <div class="buttons">
+          <button id="ride-now" class="ride-now" disabled title="Opens it in Ride in the browser, in another tab">Ride it now</button>
+          <button id="export" class="primary" disabled>Export CSV</button>
+        </div>
       </section>
     </aside>
   </main>
   <script>
     'use strict';
     const STORE = 'mfd-workout-builder';
+    const RIDER = 'gradient-rider'; // FTP and max heart rate, shared with the Rides page
     const TEXT_MAX = 47;
     const STEPS_MAX = 1000;
 
@@ -801,6 +823,7 @@
           name: state.name, description: state.description, ftp: state.ftp, maxHr: state.maxHr,
           metric: state.metric, unit: state.unit, steps: state.steps, helpers
         }));
+        localStorage.setItem(RIDER, JSON.stringify({ ftp: state.ftp, maxHr: state.maxHr }));
       } catch (e) { }
     }
     function restore() {
@@ -813,6 +836,12 @@
           steps: s.steps.filter(x => x && x.duration > 0)
         });
         for (let [id, v] of Object.entries(s.helpers || {})) if (HELPER_INPUTS.includes(id)) $(id).type === 'checkbox' ? $(id).checked = !!v : $(id).value = v;
+      } catch (e) { }
+      // FTP and max heart rate as last set on any page (the Rides page too)
+      try {
+        let r = JSON.parse(localStorage.getItem(RIDER) || 'null') || {};
+        if (r.ftp >= 50 && r.ftp <= 600) state.ftp = Number(r.ftp);
+        if (r.maxHr >= 100 && r.maxHr <= 240) state.maxHr = Number(r.maxHr);
       } catch (e) { }
     }
 
@@ -1137,7 +1166,7 @@
 
     function showChanges() {
       drawChart(); showSummary(); save();
-      $('export').disabled = !state.steps.length;
+      $('export').disabled = $('ride-now').disabled = !state.steps.length;
     }
     function update(list = true) {
       if (list) renderSteps();
@@ -1379,6 +1408,16 @@
     }
     const fileName = () => (state.name.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'workout') + '.csv';
     $('export').addEventListener('click', () => download(fileName(), workoutCsv()));
+    // Ride it now: the workout waits in this site's storage, and Ride in the browser opens it when it starts
+    $('ride-now').addEventListener('click', () => {
+      try {
+        localStorage.setItem('gradient-ride-next', JSON.stringify({ name: fileName(), text: workoutCsv(), from: 'Workout Builder', at: Date.now() }));
+      } catch (e) {
+        return status('The browser can\'t store the workout: export the CSV and drop it on Ride in the browser.', true);
+      }
+      let tab = window.open('ride.html', 'gradient-ride');
+      if (tab) tab.focus(); else location.href = 'ride.html';
+    });
 
 
     $('name').addEventListener('input', e => { state.name = e.target.value; save(); });

@@ -159,6 +159,13 @@ header.top .sub {
     padding-bottom: 10px;
   }
 
+  /* the links scroll sideways: fade the right edge so more links show, and pad so the last one clears it */
+  header.top nav {
+    padding-right: 36px;
+    -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 36px), transparent);
+    mask-image: linear-gradient(90deg, #000 calc(100% - 36px), transparent);
+  }
+
   header.top nav a[aria-current]::after {
     bottom: -10px;
   }
@@ -166,6 +173,49 @@ header.top .sub {
   header.top .sub {
     padding: 7px 16px 8px;
   }
+}
+
+/* Feedback and Privacy: out of the header, at the foot of each page (or of a tool's sidebar) */
+.site-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  margin: 0;
+  font-size: 13px;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+.site-links a {
+  color: var(--muted);
+  text-decoration: none;
+}
+
+.site-links a:hover,
+.site-links a[aria-current] {
+  color: var(--text);
+}
+
+footer.site-foot {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 20px 16px 40px;
+  border-top: 1px solid var(--line);
+}
+
+aside .site-links {
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+
+/* "Ride it now": a workout or route from a builder, straight into Ride in the browser */
+main button.ride-now {
+  border-color: var(--z3);
+  color: var(--text);
+}
+
+main button.ride-now:hover {
+  border-color: var(--z3);
+  background: #17311f;
 }
 
 /* Buttons in the tools, matching the landing page's */

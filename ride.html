@@ -34,6 +34,7 @@
     html, body { margin: 0; }
     body { background: var(--bg); color: var(--text); font: 15px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
     main { max-width: 860px; margin: 0 auto; padding: 28px 16px 64px; }
+    body footer.site-foot { max-width: 860px; } /* over site.css, linked after */
     h2 { font-size: 26px; line-height: 1.2; margin: 0 0 8px; }
     h3 { font-size: 17px; margin: 0 0 6px; }
     p { margin: 0 0 12px; }
@@ -41,17 +42,34 @@
     .muted { color: var(--muted); }
     .beta { display: inline-block; margin-bottom: 10px; padding: 2px 10px; border: 1px solid var(--z4); border-radius: 20px;
       color: var(--z4); font-size: 12px; font-weight: 700; letter-spacing: .06em; }
-    .start.wide { grid-column: 1 / -1; border-left: 4px solid var(--z6, #ef3b36); }
+    .intro { display: grid; grid-template-columns: 1.1fr .9fr; gap: 24px; align-items: center; }
+    .intro img { display: block; width: 100%; height: auto; border-radius: 12px; border: 1px solid var(--line); }
+    .pending { display: flex; gap: 14px; align-items: center; margin: 20px 0 0; padding: 12px 16px; border: 1px solid var(--z3);
+      border-radius: 12px; background: #12241a; }
+    .pending[hidden] { display: none; }
+    .pending p { flex: 1; margin: 0; }
+    .pending button { font: inherit; padding: 6px 12px; cursor: pointer; color: var(--text); border: 1px solid var(--line); }
+    .arcade { display: flex; gap: 18px; align-items: center; margin: 0 0 10px; padding: 14px 18px; border: 1px solid var(--line);
+      border-left: 4px solid var(--z6, #ef3b36); border-radius: 14px; background: var(--panel); }
+    .arcade h3 { font-size: 15px; }
+    .arcade p { margin: 0 0 4px; color: var(--muted); font-size: 14px; }
+    .arcade .warn { margin: 0; color: var(--z5); font-weight: 600; }
+    .arcade button { flex: none; }
+    details.limits summary { cursor: pointer; font-weight: 700; }
+    details.limits summary .muted { font-weight: 400; }
+    details.limits table { margin: 12px 0 0; }
+    dialog#menu .keys { display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; margin: 8px 12px 12px; font-size: 14px; }
+    dialog#menu .keys kbd { display: inline; color: var(--text); }
     .new { font-size: 11px; color: var(--z6, #ef3b36); letter-spacing: .06em; }
     .starts { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 22px 0 10px; }
     .start { display: flex; flex-direction: column; padding: 18px; border: 1px solid var(--line); border-radius: 14px; background: var(--panel); }
     .start p { flex: 1; color: var(--muted); }
-    .start button { font: inherit; font-weight: 700; padding: 12px 18px; cursor: pointer; border: 1px solid var(--line); color: var(--text); }
-    .start button:disabled { opacity: .45; cursor: not-allowed; }
+    .start button, .arcade button { font: inherit; font-weight: 700; padding: 12px 18px; cursor: pointer; border: 1px solid var(--line); color: var(--text); }
+    .start button:disabled, .arcade button:disabled { opacity: .45; cursor: not-allowed; }
     #why { margin: 10px 0 0; color: var(--z4); font-size: 14px; flex: none; }
     #why:empty { display: none; }
     #progress { min-height: 24px; color: var(--muted); }
-    .limits { margin: 26px 0; padding: 18px 20px; border: 1px solid var(--line); border-left: 4px solid var(--z4); border-radius: 12px; background: var(--panel); }
+    .limits { margin: 18px 0 26px; padding: 18px 20px; border: 1px solid var(--line); border-left: 4px solid var(--z4); border-radius: 12px; background: var(--panel); }
     .limits ul { margin: 8px 0 0; padding-left: 20px; }
     .limits li { margin-bottom: 8px; }
     table { width: 100%; border-collapse: collapse; margin: 6px 0 18px; font-size: 14px; }
@@ -78,7 +96,7 @@
     dialog#menu kbd { color: var(--muted); font: 13px ui-monospace, monospace; }
     dialog#menu table { font-size: 13px; } dialog#menu h3 { margin: 10px 12px 2px; } dialog#menu p { margin: 8px 12px; }
     dialog#menu [data-status] { padding: 6px 12px 10px; color: var(--muted); font-size: 13px; }
-    @media (max-width: 680px) { .starts { grid-template-columns: 1fr; } }
+    @media (max-width: 680px) { .starts, .intro { grid-template-columns: 1fr; } .arcade { flex-direction: column; align-items: stretch; } }
     @media (hover: none) { dialog#menu kbd { display: none; } }
   </style>
   <link rel="stylesheet" href="site.css">
@@ -95,18 +113,26 @@
         <a href="workout-builder.html">Workouts</a>
         <a href="rides.html">Rides</a>
         <a href="bike-fit.html">Bike fit</a>
-        <a href="feedback.html">Feedback</a>
-        <a href="privacy.html">Privacy</a>
       </nav>
     </div>
   </header>
 
   <main>
-    <span class="beta">BETA</span>
-    <h2>Gradient, without installing anything.</h2>
-    <p>The same app as on the phone, running in this page: workouts in ERG, real routes, the 16-bit road and the recording
-      of your ride. Connect a Bluetooth trainer in Chrome or Edge, or look around with a made-up ride in any modern
-      browser.</p>
+    <div class="intro">
+      <div>
+        <span class="beta">BETA</span>
+        <h2>Gradient, without installing anything.</h2>
+        <p>The same app as on the phone, in this page: workouts in ERG, real routes, the 16-bit road and the recording of
+          your ride. Connect a Bluetooth trainer in Chrome or Edge, or try a made-up ride in any modern browser.</p>
+      </div>
+      <img src="images/browser-road.png" width="1600" height="900"
+        alt="Gradient in a browser window: the 16-bit road up Alpe d'Huez with power, cadence, heart rate, speed and ride time beside it">
+    </div>
+
+    <div id="pending" class="pending" hidden>
+      <p><span id="pending-what"></span> Press Start, or start the demo, and it opens.</p>
+      <button id="pending-drop" type="button">Not now</button>
+    </div>
 
     <div class="starts">
       <div class="start">
@@ -120,18 +146,22 @@
         <p>A made-up rider climbs Alpe d'Huez. Nothing to connect, nothing is kept.</p>
         <button id="start-demo" type="button">Start the demo</button>
       </div>
-      <div class="start wide">
+    </div>
+    <div class="arcade">
+      <div>
         <h3>Arcade mode <span class="new">NEW</span></h3>
-        <p>You bought a new bike. Your wife (or girlfriend) found the receipt, and she is somewhere behind you. Watch the
-          mirror: on routes push a little harder than usual to get away, in workouts hold your target watts. The clock counts
-          how long she rides with you. With 8-bit music. Switch it on with ARCADE on the 3D road or a workout's page, or from ☰. Dark pictures and scary sounds.</p>
-        <button id="start-arcade" type="button">Start the arcade demo</button>
+        <p>You bought a new bike. Your wife (or girlfriend) found the receipt, and she is somewhere behind you: get away
+          on routes, hold your watts in workouts. With 8-bit music. In a ride: ARCADE on the 3D road or a workout's page,
+          or ☰.</p>
+        <p class="warn">Dark pictures and scary sounds.</p>
       </div>
+      <button id="start-arcade" type="button">Start the arcade demo</button>
     </div>
     <p id="progress" role="status">About 8 MB to load when you start.</p>
 
-    <section class="limits" aria-labelledby="limits-title">
-      <h3 id="limits-title">Know before you ride</h3>
+    <details class="limits">
+      <summary>Know before you ride <span class="muted">· Chrome or Edge for sensors, keep the page in front, rides stay
+          in this browser</span></summary>
       <ul>
         <li><b>Chrome or Edge only for sensors.</b> Bluetooth works in Chrome and Edge on computers and in Chrome on
           Android. Safari, Firefox and every browser on iPhone and iPad can't connect sensors: there you can only run the
@@ -148,30 +178,37 @@
           misbehaves, stop pedalling, close the page and <a href="feedback.html">tell us</a>. The
           <a href="./">Android app</a> is the better choice for a session that matters.</li>
       </ul>
-    </section>
-
-    <h3>What works where</h3>
-    <table>
-      <thead><tr><th>Browser</th><th>Bluetooth sensors</th><th>Demo</th></tr></thead>
-      <tbody>
-        <tr><td>Chrome, Edge (Windows, macOS, ChromeOS)</td><td class="yes">Available</td><td class="yes">Yes</td></tr>
-        <tr><td>Chrome (Android)</td><td class="yes">Available</td><td class="yes">Yes</td></tr>
-        <tr><td>Chrome, Edge (Linux)</td><td>Needs a browser flag</td><td class="yes">Yes</td></tr>
-        <tr><td>Safari, Firefox; any browser on iPhone and iPad</td><td class="no">No Bluetooth</td><td class="yes">Yes</td></tr>
-      </tbody>
-    </table>
+      <table>
+        <thead><tr><th>Browser</th><th>Bluetooth sensors</th><th>Demo</th></tr></thead>
+        <tbody>
+          <tr><td>Chrome, Edge (Windows, macOS, ChromeOS)</td><td class="yes">Available</td><td class="yes">Yes</td></tr>
+          <tr><td>Chrome (Android)</td><td class="yes">Available</td><td class="yes">Yes</td></tr>
+          <tr><td>Chrome, Edge (Linux)</td><td>Needs a browser flag</td><td class="yes">Yes</td></tr>
+          <tr><td>Safari, Firefox; any browser on iPhone and iPad</td><td class="no">No Bluetooth</td><td class="yes">Yes</td></tr>
+        </tbody>
+      </table>
+    </details>
 
     <h3>How to start</h3>
     <ol>
       <li>Wake your trainer and sensors, and close other apps connected to them.</li>
       <li>Press Start, enter your FTP and weight, then open Settings → Sensors and tap SCAN for each one.</li>
       <li>Pick a workout or route. Ones made in the <a href="workout-builder.html">Workout Builder</a> and the
-        <a href="route-builder.html">Route Builder</a> can be dropped on the page or added with + ADD.</li>
-      <li>☰ (or M, or a long press) has the next step, harder and easier, finishing the ride and leaving.</li>
+        <a href="route-builder.html">Route Builder</a> open here with their Ride it now button, or can be dropped on the
+        page or added with + ADD.</li>
+      <li>☰ (or M, or a long press) has the next step, harder and easier, finishing the ride and leaving. On a
+        keyboard, ? shows all the keys.</li>
     </ol>
     <p class="muted">Trainers with Bluetooth FTMS, and Tacx trainers on older firmware (FE-C over Bluetooth). Text is drawn in
       Liberation Sans (<a href="ride/LICENSE-Liberation.txt">licence</a>).</p>
   </main>
+  <footer class="site-foot">
+    <nav class="site-links" aria-label="Site">
+      <a href="./">Home</a>
+      <a href="feedback.html">Feedback</a>
+      <a href="privacy.html">Privacy</a>
+    </nav>
+  </footer>
 
   <div id="app">
     <canvas id="ride-canvas" tabindex="0" aria-label="The Gradient app"></canvas>
@@ -200,6 +237,23 @@
       }).catch(() => {});
     }
 
+    // a workout or route sent by a builder's Ride it now: opened once the app starts
+    const NEXT = 'gradient-ride-next';
+    let pending = null;
+    try {
+      pending = JSON.parse(localStorage.getItem(NEXT) || 'null');
+      if (!pending || !pending.text || !pending.name || !(Date.now() - pending.at < 864e5)) pending = null;
+    } catch (error) { pending = null; }
+    if (pending) {
+      $('pending-what').textContent = `Ready to ride: ${pending.name.replace(/\.csv$/i, '')}, from the ${pending.from || 'builder'}.`;
+      $('pending').hidden = false;
+    }
+    $('pending-drop').addEventListener('click', () => {
+      pending = null;
+      try { localStorage.removeItem(NEXT); } catch (error) { }
+      $('pending').hidden = true;
+    });
+
     function toast(text) {
       $('toast').textContent = text;
       $('toast').classList.add('on');
@@ -218,7 +272,15 @@
         $('ride-canvas').focus();
         $('progress').textContent = '';
         $('toast').classList.remove('on');
-        if (!demo) toast('To connect a sensor: Settings → Sensors → SCAN, once for each.');
+        if (pending) {
+          const {name, text} = pending;
+          pending = null;
+          try { localStorage.removeItem(NEXT); } catch (error) { }
+          $('pending').hidden = true;
+          await app.takeFiles([new File([text], name, {type: 'text/csv'})]).catch(error => toast(`${name} can't be opened: ${error.message}`));
+        }
+        const keys = matchMedia('(hover: hover)').matches ? ' Press ? for the keys.' : '';
+        toast(demo ? `☰ or M opens the menu.${keys}` : `To connect a sensor: Settings → Sensors → SCAN, once for each.${keys}`);
       } catch (error) {
         document.body.classList.remove('riding');
         $('start-demo').disabled = $('start-arcade').disabled = false;
@@ -228,6 +290,7 @@
     }
     window.addEventListener('keydown', event => { // V switches it too
       if (app && event.key.toLowerCase() === 'v' && !$('menu').open && !event.ctrlKey && !event.metaKey) setFullRoad(!fullRoad);
+      if (app && event.key === '?' && !$('menu').open) { event.preventDefault(); showKeys(); }
     });
     $('start-ride').addEventListener('click', () => start(false));
     $('start-demo').addEventListener('click', () => start(true));
@@ -281,6 +344,7 @@
         rides.forEach((path, i) => setTimeout(() => app.download(path), i * 400));
       });
       if (!demo) item('Analyse on the Rides page', '', analyse);
+      if (matchMedia('(hover: hover)').matches) item('Keyboard shortcuts…', '?', showKeys);
       if (document.fullscreenEnabled) item('Full screen', '', () => (document.fullscreenElement ? document.exitFullscreen() : $('app').requestFullscreen()));
       rule();
       ride('Save ride, start again', 'R', 'newRide');
@@ -301,6 +365,30 @@
       }
       const url = `rides.html#ride=${encodeURIComponent(last.split('/').pop())}`;
       if (tab) { tab.location.href = url; tab.focus(); } else toast('The browser blocked the new tab: allow pop-ups, or open Rides from the pages.');
+    }
+    // the keys, as trainer-web.js and this page take them
+    function showKeys() {
+      const menu = $('menu');
+      menu.replaceChildren();
+      const title = document.createElement('h3');
+      title.textContent = 'Keyboard shortcuts';
+      const list = document.createElement('div');
+      list.className = 'keys';
+      for (const [key, what] of [['M', 'Menu'], ['→ ↓ Tab', 'Next page'], ['← ↑', 'Previous page'], ['N', 'Next step'],
+        ['+ −', 'Harder, easier'], ['V', '3D road, whole window'], ['C', 'View: eyes or behind'], ['P', 'Pacer on or off'],
+        ['] [', 'Pacer harder, easier'], ['A', 'Arcade mode on or off'], ['S', 'Connect a sensor'], ['R', 'Save ride, start again']]) {
+        const k = document.createElement('kbd');
+        k.textContent = key;
+        const w = document.createElement('span');
+        w.textContent = what;
+        list.append(k, w);
+      }
+      const close = document.createElement('button');
+      close.type = 'button';
+      close.textContent = 'Close';
+      close.addEventListener('click', () => menu.close());
+      menu.append(title, list, close);
+      if (!menu.open) menu.showModal();
     }
     function showResults() {
       const menu = $('menu'), clock = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;

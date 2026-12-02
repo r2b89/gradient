@@ -424,8 +424,6 @@
         <a href="workout-builder.html">Workouts</a>
         <a href="rides.html" aria-current="page">Rides</a>
         <a href="bike-fit.html">Bike fit</a>
-        <a href="feedback.html">Feedback</a>
-        <a href="privacy.html">Privacy</a>
       </nav>
     </div>
     <p class="sub">Your rides from the trainer app (FIT files in its rides folder): numbers, graphs, zones and best efforts.</p>
@@ -490,13 +488,17 @@
           <div><label for="max-hr">Max heart rate</label><input id="max-hr" type="number" min="100" max="240" step="1"
               value="185"></div>
         </div>
-        <p class="hint">For the zones, IF and TSS: as in the trainer app's My parameters.</p>
+        <p class="hint">For the zones, IF and TSS: as in the trainer app's My parameters. Shared with the Workout Builder.</p>
       </section>
       <section>
         <h2>History</h2>
         <div id="week"></div>
         <div id="rides"></div>
       </section>
+      <nav class="site-links" aria-label="Site">
+        <a href="feedback.html">Feedback</a>
+        <a href="privacy.html">Privacy</a>
+      </nav>
     </aside>
   </main>
   <script>
@@ -1108,7 +1110,10 @@
     setting('max-hr', 'maxHr', 100, 240);
 
     function save() {
-      try { localStorage.setItem(STORE, JSON.stringify({ ftp: state.ftp, maxHr: state.maxHr, open: state.open })); } catch (error) { }
+      try {
+        localStorage.setItem(STORE, JSON.stringify({ ftp: state.ftp, maxHr: state.maxHr, open: state.open }));
+        localStorage.setItem('gradient-rider', JSON.stringify({ ftp: state.ftp, maxHr: state.maxHr })); // shared with the Workout Builder
+      } catch (error) { }
     }
 
     async function restore() {
@@ -1118,6 +1123,10 @@
         if (s.ftp >= 50 && s.ftp <= 999) state.ftp = Number(s.ftp);
         if (s.maxHr >= 100 && s.maxHr <= 240) state.maxHr = Number(s.maxHr);
         state.open = s.open || null;
+        // FTP and max heart rate as last set on any page (the Workout Builder too)
+        const r = JSON.parse(localStorage.getItem('gradient-rider') || 'null') || {};
+        if (r.ftp >= 50 && r.ftp <= 999) state.ftp = Number(r.ftp);
+        if (r.maxHr >= 100 && r.maxHr <= 240) state.maxHr = Number(r.maxHr);
       } catch (error) { }
       // the trainer app's ANALYZE says the rider's own (?ftp=190&maxhr=185): kept like a change here
       const given = new URLSearchParams(location.search);
