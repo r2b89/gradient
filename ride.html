@@ -150,7 +150,7 @@
     <div class="arcade">
       <div>
         <h3>Arcade mode <span class="new">NEW</span></h3>
-        <p>You bought a new bike. Your wife (or girlfriend) found the receipt, and she is somewhere behind you: get away
+        <p>You bought a new bike. Your partner found the receipt, and is somewhere behind you: get away
           on routes, hold your watts in workouts. With 8-bit music. In a ride: ARCADE on the 3D road or a workout's page,
           or ☰.</p>
         <p class="warn">Dark pictures and scary sounds.</p>
@@ -333,7 +333,7 @@
       item('Pacer easier', '[', run('pacerEasier'));
       rule();
       item('Arcade mode on / off', 'A', run('arcade'));
-      item('Chaser: wife / girlfriend', '', run('chaser'));
+      item('I ride as: man / woman', '', run('chaser')); // the partner who chases is the other
       item(app.arcadeMuted() ? 'Arcade music on' : 'Arcade music off', '', () => toast(app.muteArcade() ? 'Arcade music off' : 'Arcade music on'));
       if (!demo) item('Arcade results…', '', showResults);
       rule();
