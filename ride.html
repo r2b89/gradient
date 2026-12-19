@@ -94,7 +94,7 @@
     dialog#menu button:hover, dialog#menu button:focus-visible { background: var(--panel-2); }
     dialog#menu hr { border: 0; border-top: 1px solid var(--line); margin: 6px 0; }
     dialog#menu kbd { color: var(--muted); font: 13px ui-monospace, monospace; }
-    dialog#menu table { font-size: 13px; } dialog#menu h3 { margin: 10px 12px 2px; } dialog#menu p { margin: 8px 12px; }
+    dialog#menu table { font-size: 12px; } dialog#menu th, dialog#menu td { padding-left: 4px; padding-right: 4px; } dialog#menu h3 { margin: 10px 12px 2px; } dialog#menu p { margin: 8px 12px; }
     dialog#menu [data-status] { padding: 6px 12px 10px; color: var(--muted); font-size: 13px; }
     @media (max-width: 680px) { .starts, .intro { grid-template-columns: 1fr; } .arcade { flex-direction: column; align-items: stretch; } }
     @media (hover: none) { dialog#menu kbd { display: none; } }
@@ -153,6 +153,8 @@
         <p>You bought a new bike. Your partner found the receipt, and is somewhere behind you: get away
           on routes, hold your watts in workouts. With 8-bit music. In a ride: ARCADE on the 3D road or a workout's page,
           or ☰.</p>
+        <p id="humbug" hidden><b>Until January 6: Humbug, the Christmas bike thief.</b> Once he grabs your bike you have 30 seconds to shake him off,
+          or he rides away with it. ☰ switches between him and your partner.</p>
         <p class="warn">Dark pictures and scary sounds.</p>
       </div>
       <button id="start-arcade" type="button">Start the arcade demo</button>
@@ -223,6 +225,10 @@
   <script>
     const $ = id => document.getElementById(id);
     let app = null, status = '', fullRoad = false, toastTimer = 0;
+
+    // Humbug, the Christmas bike thief: December 1 to January 6, as the app has it (christmas() in its trainer_core.c)
+    const today = new Date();
+    $('humbug').hidden = !(today.getMonth() === 11 || (today.getMonth() === 0 && today.getDate() <= 6));
 
     // what this browser can do
     const missing = !window.isSecureContext ? 'Bluetooth needs a secure (https) page.'
@@ -334,6 +340,7 @@
       rule();
       item('Arcade mode on / off', 'A', run('arcade'));
       item('I ride as: man / woman', '', run('chaser')); // the partner who chases is the other
+      ride('Hunted by: partner / Humbug', '', 'hunter'); // the Christmas bike thief: near Christmas only
       item(app.arcadeMuted() ? 'Arcade music on' : 'Arcade music off', '', () => toast(app.muteArcade() ? 'Arcade music off' : 'Arcade music on'));
       if (!demo) item('Arcade results…', '', showResults);
       rule();
@@ -404,10 +411,10 @@
           for (const text of cells) { const cell = document.createElement(tag); cell.textContent = text; tr.append(cell); }
           table.append(tr);
         };
-        row(['Ride', 'With you', 'Free', 'Caught', 'Away'], 'th');
+        row(['Ride', 'With you', 'Free', 'Caught', 'Away', 'Stolen'], 'th');
         for (const r of rides.slice(0, 30)) {
           row([`${r.ride} · ${r.date.slice(0, 10)}`, `${clock(r.withYou)} of ${clock(r.seconds)}`, `${Math.floor(100 * (r.seconds - r.withYou) / r.seconds)} %`,
-            r.caught, r.lost + r.shaken], 'td');
+            r.caught, r.lost + r.shaken, r.stolen], 'td');
         }
         menu.append(table);
       } else {

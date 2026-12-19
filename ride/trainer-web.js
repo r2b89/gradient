@@ -9,7 +9,7 @@
  */
 (function () {
   const COMMANDS = {nextPage: 0, previousPage: 1, scan: 2, newRide: 3, nextStep: 4, harder: 5, easier: 6, stop: 7, view3d: 8,
-    camera: 9, pacer: 10, pacerHarder: 11, pacerEasier: 12, arcade: 13, chaser: 14}; // trainer_core.h's trainer_command
+    camera: 9, pacer: 10, pacerHarder: 11, pacerEasier: 12, arcade: 13, chaser: 14, hunter: 15}; // trainer_core.h's trainer_command
   const DOWN = 0, UP = 1, CANCEL = 2, MOVE = 3;
   const SAVE_MS = 10000, LONG_PRESS_MS = 650, FLING_PX = 60, SLOW_PX = 10;
 
@@ -38,7 +38,7 @@
       onShare: path => download(path),
       onOpenUrl: url => window.open(url, '_blank', 'noopener'), // gradient.bike's tools, in another tab
       onBeep: () => beep(),
-      onArcade: (phase, fear, event, moving) => arcadeMusic(phase, fear, event, !!moving)
+      onArcade: (phase, fear, event, moving, thief) => arcadeMusic(phase, fear, event, !!moving, !!thief)
     });
     if (!demo) module.ble = new window.TrainerBle(module, navigator.bluetooth);
     const text = (string, call) => {
@@ -239,14 +239,14 @@
     const MUTED = 'gradient-arcade-muted';
     let muted = false;
     try { muted = localStorage.getItem(MUTED) === '1'; } catch (error) { /* not kept */ }
-    function arcadeMusic(phase, fear, event, moving) {
+    function arcadeMusic(phase, fear, event, moving, thief) {
       if (!window.ArcadeMusic || (!music && !phase)) return;
       try {
         if (!music) {
           music = new window.ArcadeMusic(sound());
           music.muted = muted;
         }
-        music.set({phase, fear, event, moving});
+        music.set({phase, fear, event, moving, thief});
       } catch (error) { /* silent */ }
     }
     function muteArcade() {
@@ -311,8 +311,8 @@
         try {
           return FS.readFile(`${folder}/arcade.csv`, {encoding: 'utf8'}).trim().split('\n').slice(1).reverse().map(line => {
             const [date, ride, ...n] = line.split(',');
-            const [seconds, withYou, longest, caught, lost, shaken] = n.map(Number);
-            return {date, ride, seconds, withYou, longest, caught, lost, shaken};
+            const [seconds, withYou, longest, caught, lost, shaken, stolen = 0] = n.map(Number); // stolen: since Humbug
+            return {date, ride, seconds, withYou, longest, caught, lost, shaken, stolen};
           });
         } catch (error) {
           return [];

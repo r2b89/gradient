@@ -5,19 +5,23 @@
  *   hunting   a bass on semitones and an alarm on the tritone, faster the nearer she is
  *   with you  the scary part: a heartbeat, a drone with the tritone against it, a siren that climbs, and her voice as
  *             blips, talking without a pause
- * and a sting for each event: seen by the road, the hunt, caught, away.
+ * and a sting for each event: seen by the road, the hunt, caught, away, the bike stolen. Humbug, the Christmas thief
+ * (`thief`), has a lurking tune of his own with sleigh bells, and snickers instead of talking.
  *   const music = new ArcadeMusic(audioContext); music.set({phase, fear, event, moving}) each second; music.mute(on)
  * Works on an OfflineAudioContext too (music.render(seconds)), for its test.
  */
 (function () {
   const OFF = 0, LURK = 1, HUNT = 2, WITH = 3;
-  const GLIMPSE = 1, HUNTED = 2, CAUGHT = 3, LOST = 4, SHAKEN = 5;
+  const GLIMPSE = 1, HUNTED = 2, CAUGHT = 3, LOST = 4, SHAKEN = 5, STOLEN = 6;
   const NAMES = {C: -9, D: -7, E: -5, F: -4, G: -2, A: 0, B: 2};
   const hz = note => 440 * 2 ** ((NAMES[note[0]] + (note[1] === '#' ? 1 : 0) + (note[note.length - 1] - 4) * 12) / 12);
 
   // the lurking tune: eight bars of eighths (- rests), the bass under them
   const TUNE = ('E5 - G5 - B5 - A5 G5 | E5 - - C5 - E5 G5 - | A4 - C5 - E5 - D5 C5 | B4 - D#5 - F#5 - - - | ' +
                 'E5 - G5 - B5 - C6 B5 | A5 - - G5 - E5 C5 - | F5 - E5 - C5 - A4 - | B4 - - A#4 B4 - - -').replace(/\|/g, '').split(/\s+/);
+  // Humbug's, over the same chords
+  const THIEF_TUNE = ('E5 B4 E5 G5 F#5 - D#5 - | E5 - G5 - C6 - B5 - | A5 E5 A5 C6 B5 - G5 - | F#5 - D#5 F#5 B5 - - - | ' +
+                      'E6 - B5 - G5 B5 E5 - | G5 - E5 G5 C5 - - - | A5 - F5 A5 C6 - A5 - | B5 A#5 B5 F#5 D#5 - - -').replace(/\|/g, '').split(/\s+/);
   const CHORDS = [['E3', 'G3', 'B3'], ['C3', 'E3', 'G3'], ['A3', 'C4', 'E4'], ['B3', 'D#4', 'F#4'], ['E3', 'G3', 'B3'], ['C3', 'E3', 'G3'], ['F3', 'A3', 'C4'], ['B3', 'D#4', 'F#4']];
   const BASS = ['E2', 'C2', 'A2', 'B2', 'E2', 'C2', 'F2', 'B2'];
   const HUNT_BASS = ['E2', 'E2', 'F2', 'E2', 'G2', 'F2', 'E2', 'D#2'];
@@ -30,6 +34,7 @@
       this.fear = 0;
       this.moving = true;
       this.muted = false;
+      this.thief = false;
       this.step = 0;       // sixteenths in the phase
       this.next = 0;       // when the next sixteenth is
       this.seed = 20261125;
@@ -109,6 +114,12 @@
       s.stop(at + length);
       s.onended = () => g.disconnect();
     }
+    // sleigh bells: two high tones that don't agree, and a rattle
+    bells(at, volume = 0.018) {
+      this.tone(at, 0.09, 4190, {wave: 0.125, volume, decay: 0.1});
+      this.tone(at + 0.012, 0.08, 5270, {wave: 0.125, volume: volume * 0.8, decay: 0.1});
+      this.hit(at, 0.05, volume);
+    }
     kick(at, volume = 0.5) { this.tone(at, 0.13, 150, {wave: 'triangle', volume, to: 38, decay: 0.2}); }
 
     // ---- a sixteenth of each part; returns its length
@@ -121,7 +132,7 @@
       }
       const at8 = round % 8, chord = CHORDS[at8];
       if (k % 2 === 0) {
-        const note = TUNE[at8 * 8 + k / 2];
+        const note = (this.thief ? THIEF_TUNE : TUNE)[at8 * 8 + k / 2];
         if (note !== '-' && (round >= 8 || k < 8)) this.tone(at, length * 1.8, hz(note), {wave: 0.25, volume: 0.064, decay: 0.5});
         this.tone(at, length * 1.6, hz(BASS[at8]) * (k % 4 === 2 ? 2 : 1), {wave: 'triangle', volume: 0.15});
       }
@@ -129,6 +140,7 @@
       if (k % 8 === 0) this.kick(at, 0.3);
       if (k % 8 === 4) this.hit(at, 0.1, 0.07);
       if (k % 4 === 2) this.hit(at, 0.03, 0.03);
+      if (this.thief && k % 4 === 0) this.bells(at);
       return length;
     }
     hunt(at, n) {
@@ -159,7 +171,13 @@
       }
       // her voice: blips in phrases of words, up at the end (a question nobody can answer)
       const phrase = n % 24, high = phrase > 17 ? 1.3 : 1;
-      if (phrase < 20 && phrase % 7 !== 6) {
+      if (this.thief) { // Humbug's snicker: six short notes falling, a breath
+        if (phrase % 12 < 6) {
+          const pitch = (phrase < 12 ? 420 : 500) * 2 ** (-(phrase % 12) / 12);
+          this.tone(at, length * 0.5, pitch, {wave: 0.25, volume: 0.13, to: pitch * 0.8});
+        }
+        if (k % 4 === 0) this.bells(at, 0.03);
+      } else if (phrase < 20 && phrase % 7 !== 6) {
         const pitch = 560 * high * 2 ** ((Math.floor(this.random() * 7) - 3) / 12);
         this.tone(at, length * 0.45, pitch, {wave: 0.25, volume: 0.112, to: pitch * (phrase === 19 ? 1.5 : 0.94)});
         if (this.random() < 0.5) this.tone(at + length * 0.5, length * 0.4, pitch * 1.12, {wave: 0.25, volume: 0.09});
@@ -183,6 +201,10 @@
         this.hit(at, 0.7, 0.34);
         this.hit(at + 0.5, 1.0, 0.3, 1);
         this.kick(at + 0.5, 0.8);
+      } else if (event === STOLEN) { // down it goes, and the bells away with it
+        ['B4', 'A#4', 'A4', 'G#4', 'G4', 'F#4', 'F4', 'E4'].forEach((note, i) => this.tone(at + i * 0.11, i === 7 ? 0.9 : 0.12, hz(note), {wave: 0.25, volume: 0.12, decay: i === 7 ? 0.1 : 0.6}));
+        this.tone(at + 0.77, 0.9, hz('E2'), {wave: 'triangle', volume: 0.3, decay: 0.2});
+        for (let i = 0; i < 8; i++) this.bells(at + 0.9 + i * 0.16, 0.05 * (1 - i / 9));
       } else if (event === LOST || event === SHAKEN) { // away: the major at last
         ['E4', 'G#4', 'B4', 'E5', 'G#5', 'B5', 'E6'].forEach((note, i) => {
           this.tone(at + i * 0.075, i === 6 ? 0.8 : 0.16, hz(note), {wave: 0.25, volume: 0.11, decay: i === 6 ? 0.1 : 0.6});
@@ -199,11 +221,12 @@
       }
     }
     // the game a second on
-    set({phase, fear = 0, event = 0, moving = true}, now = this.context.currentTime) {
+    set({phase, fear = 0, event = 0, moving = true, thief = this.thief}, now = this.context.currentTime) {
       const sounding = phase !== OFF && moving && !this.muted;
       this.fear = fear;
+      this.thief = thief;
       if (phase !== this.phase || moving !== this.moving) {
-        const strike = event === CAUGHT ? 0.9 : event ? 0.55 : 0; // the sting first
+        const strike = event === CAUGHT ? 0.9 : event === STOLEN ? 2 : event ? 0.55 : 0; // the sting first
         this.phase = phase;
         this.moving = moving;
         this.step = 0;
