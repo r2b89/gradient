@@ -9,7 +9,7 @@
  */
 (function () {
   const COMMANDS = {nextPage: 0, previousPage: 1, scan: 2, newRide: 3, nextStep: 4, harder: 5, easier: 6, stop: 7, view3d: 8,
-    camera: 9, pacer: 10, pacerHarder: 11, pacerEasier: 12, arcade: 13, chaser: 14, hunter: 15}; // trainer_core.h's trainer_command
+    camera: 9, pacer: 10, pacerHarder: 11, pacerEasier: 12, arcade: 13, chaser: 14, hunter: 15, gears: 16, gearUp: 17, gearDown: 18}; // trainer_core.h's trainer_command
   const DOWN = 0, UP = 1, CANCEL = 2, MOVE = 3;
   const SAVE_MS = 10000, LONG_PRESS_MS = 650, FLING_PX = 60, SLOW_PX = 10;
 
@@ -172,7 +172,7 @@
     // ---- keys, as the desktop's
     const KEYS = {Tab: 'nextPage', ArrowRight: 'nextPage', ArrowDown: 'nextPage', ArrowLeft: 'previousPage', ArrowUp: 'previousPage',
       s: 'scan', r: 'newRide', n: 'nextStep', v: 'view3d', c: 'camera', p: 'pacer', a: 'arcade', ']': 'pacerHarder', '[': 'pacerEasier',
-      '=': 'harder', '+': 'harder', '-': 'easier'};
+      '=': 'harder', '+': 'harder', '-': 'easier', g: 'gears', '.': 'gearUp', ',': 'gearDown'};
     window.addEventListener('keydown', event => {
       if (closed || event.ctrlKey || event.metaKey || event.altKey || event.target.closest('button, input, dialog[open]')) return;
       const command = KEYS[event.key.length === 1 ? event.key.toLowerCase() : event.key];

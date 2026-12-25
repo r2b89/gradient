@@ -201,6 +201,14 @@
       <li>☰ (or M, or a long press) has the next step, harder and easier, finishing the ride and leaving. On a
         keyboard, ? shows all the keys.</li>
     </ol>
+
+    <h3>Changing gears</h3>
+    <p>With a cassette on the trainer, shift as you do outdoors. With a single sprocket, such as a Zwift Cog, turn on
+      GEARS on a route's page: 24 virtual gears, changed with − and + on the screen, the , and . keys, or a Zwift Click.
+      In a workout where the trainer holds the power you don't need gears, and the Click makes the target harder or easier.</p>
+    <p class="muted">Zwift Click support is experimental: connect it like any sensor (SCAN), after closing Zwift. The
+      original Click works with both buttons. Of the Click v2 only the right pod can be used: + shifts up, B shifts down. It
+      falls asleep after a while without a press; press again when it wakes. Gradient isn't affiliated with Zwift.</p>
     <p class="muted">Trainers with Bluetooth FTMS, and Tacx trainers on older firmware (FE-C over Bluetooth). Text is drawn in
       Liberation Sans (<a href="ride/LICENSE-Liberation.txt">licence</a>).</p>
   </main>
@@ -331,6 +339,9 @@
       ride('Next step', 'N', 'nextStep');
       ride('Harder', '+', 'harder');
       ride('Easier', '−', 'easier');
+      ride('Virtual gears on / off', 'G', 'gears');
+      ride('Gear up', '.', 'gearUp');
+      ride('Gear down', ',', 'gearDown');
       rule();
       item('3D road, whole window', '', () => { app.run('view3d'); setFullRoad(true); });
       item('View: eyes / behind', 'C', run('camera'));
@@ -382,7 +393,7 @@
       const list = document.createElement('div');
       list.className = 'keys';
       for (const [key, what] of [['M', 'Menu'], ['→ ↓ Tab', 'Next page'], ['← ↑', 'Previous page'], ['N', 'Next step'],
-        ['+ −', 'Harder, easier'], ['V', '3D road, whole window'], ['C', 'View: eyes or behind'], ['P', 'Pacer on or off'],
+        ['+ −', 'Harder, easier'], ['G', 'Virtual gears on or off'], ['. ,', 'Gear up, gear down'], ['V', '3D road, whole window'], ['C', 'View: eyes or behind'], ['P', 'Pacer on or off'],
         ['] [', 'Pacer harder, easier'], ['A', 'Arcade mode on or off'], ['S', 'Connect a sensor'], ['R', 'Save ride, start again']]) {
         const k = document.createElement('kbd');
         k.textContent = key;
